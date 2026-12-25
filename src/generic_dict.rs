@@ -118,8 +118,23 @@ pub fn generate_entries(
             }
 
             entry_text.push_str(&generate_name_entry_text(entry_settings, item));
+
+            // Always sort names last.
+            let mut keys = vec![(writing.clone(), std::u32::MAX)];
+
+            // As with words (see `generate_lookup_keys`), include the katakana
+            // version of all-kana writings, since that's how Kobo looks up kana
+            // words.  Without it a kana-only name can't be found at all.  Skip
+            // it when the writing is already katakana, to avoid a duplicate key.
+            if is_all_kana(writing) {
+                let katakana = hiragana_to_katakana(writing);
+                if &katakana != writing {
+                    keys.push((katakana, std::u32::MAX));
+                }
+            }
+
             entries.push(Entry {
-                keys: vec![(writing.clone(), std::u32::MAX)], // Always sort names last.
+                keys,
                 definition: entry_text,
             });
         }
