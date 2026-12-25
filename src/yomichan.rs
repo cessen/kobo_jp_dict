@@ -130,7 +130,11 @@ pub fn parse(
         .as_str()
         .expect("Yomichan dictionary isn't valid: index in unexpected format.")
         .to_lowercase()
-        .split("(")
+        // Drop a trailing parenthesized or bracketed qualifier, e.g.
+        // "JMdict (English)" or "JMnedict [2024-01-01]".  The latter form in
+        // particular needs to reduce to just "jmnedict" so it matches the name
+        // dictionary check below instead of being treated as a word dictionary.
+        .split(|c| c == '(' || c == '[')
         .nth(0)
         .unwrap()
         .trim()
